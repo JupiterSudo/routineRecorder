@@ -1,0 +1,18 @@
+{
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "A Chrome extension that records a routine once and hands it to a Hermes agent to automate.",
+  "scripts": {
+    "test": "node --test test/unit.test.js",
+    "test:recorder": "node test/recorder.e2e.mjs",
+    "test:recorder:edge": "node test/recorder.edge.mjs",
+    "mock": "node mock/server.js",
+    "icons": "node scripts/make-icons.mjs"
+  },
+  "devDependencies": {
+    "@puppeteer/replay": "^4.0.2",
+    "playwright": "^1.50.0",
+    "puppeteer": "^26.3.0"
+  }
+}

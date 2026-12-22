@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Help panel</title>
+<style>body{margin:0;padding:12px;font:14px system-ui,"Segoe UI",sans-serif;background:#fffbea}button{padding:6px 12px;border:1px solid #c9cfdb;border-radius:6px;background:#fff;font:inherit;cursor:pointer}</style></head>
+<body><strong>Help</strong> <button type="button" id="help">Open help</button> <span id="state"></span>
+<script>
+document.getElementById('help').addEventListener('click', () => {
+  document.getElementById('state').textContent = 'Help is open';
+  const s = JSON.parse(localStorage.getItem('playground') || '{"members":[],"events":[]}');
+  s.events.push('Opened help');
+  localStorage.setItem('playground', JSON.stringify(s));
+});
+</script></body></html>

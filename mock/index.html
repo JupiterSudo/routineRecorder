@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>fitbox IQ (simulated) - Workout Programming</title>
+<style>
+  body { font: 14px system-ui, sans-serif; margin: 0; background: #f3f4f6; color: #111; }
+  header { background: #111827; color: #fff; padding: 10px 20px; display: flex; gap: 16px; align-items: center; }
+  header b { font-size: 16px; }
+  header span { opacity: .7; font-size: 12px; }
+  main { display: grid; grid-template-columns: 1fr 340px; gap: 16px; padding: 16px 20px; }
+  .card, fieldset { background: #fff; border: 1px solid #d1d5db; border-radius: 6px; padding: 12px 14px; margin: 0 0 14px; }
+  h2, h3, legend { margin: 0 0 8px; font-size: 15px; }
+  label { font-size: 12px; color: #4b5563; display: block; margin: 6px 0 2px; }
+  input, select, textarea { font: inherit; padding: 4px 6px; border: 1px solid #9ca3af; border-radius: 4px; box-sizing: border-box; }
+  textarea { width: 100%; min-height: 96px; }
+  table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+  th { text-align: left; font-size: 12px; color: #4b5563; padding: 2px 4px; }
+  td { padding: 2px 4px; }
+  td input { width: 100%; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+  .mv { display: grid; grid-template-columns: 2fr 1fr 1.4fr; gap: 8px; margin-top: 6px; }
+  .mv label { margin: 0; }
+  .notes { border: 1px solid #9ca3af; border-radius: 4px; padding: 6px 8px; min-height: 60px; }
+  .bar { display: flex; gap: 8px; align-items: center; }
+  button { font: inherit; padding: 6px 14px; border-radius: 4px; border: 1px solid #374151; background: #fff; cursor: pointer; }
+  button.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+  button.danger { color: #b91c1c; border-color: #b91c1c; }
+  #toast { color: #047857; font-weight: 600; }
+  #preview { white-space: pre-wrap; font: 13px ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<header><b>fitbox IQ</b><span>SIMULATED PAGE for testing the recorder. Not the real product.</span></header>
+<main>
+  <div id="editor"></div>
+  <aside class="card"><h2>Live Preview (saved)</h2><div id="preview"></div></aside>
+</main>
+<script>
+// State lives here, the way a framework-driven admin page keeps it. Inputs only
+// reach the state through input/change events, and Save writes the state, not the DOM.
+const SEED = {
+  title: 'Affiliate Programming - Monday',
+  notes: '<p><b>Scaling:</b> reduce the barbell to <i>185 lb</i> or less. Sled push 90 lb for 50 ft.</p><p>Vest option: 20 lb (9 kg).</p>',
+  sections: [
+    { name: 'Strength', type: 'Weightlifting', rounds: '5', rx: '135', rxUnit: 'lb',
+      desc: 'Back Squat 5x5 @ 225 lb. Rest 2:00 between sets.\nThen 3x10 walking lunges with 50-lb dumbbells',
+      movements: [
+        { name: 'Back Squat', reps: '5', load: '225/155 lb' },
+        { name: 'Dumbbell Walking Lunge', reps: '10', load: '50/35 lb' },
+      ] },
+    { name: 'Metcon', type: 'For Time', rounds: '3', rx: '', rxUnit: 'kg',
+      desc: "3 rounds for time:\n400 m run\n21 KB swings 53/35#\n12 box jumps 24/20\"\n15 wall balls 20/14 lb to 10/9 ft target\nRest 5' between rounds",
+      movements: [
+        { name: 'Kettlebell Swing', reps: '21', load: '1.5 pood' },
+        { name: 'Box Jump', reps: '12', load: '24/20 in' },
+        { name: 'Wall Ball', reps: '15', load: '20/14 lb' },
+        { name: 'Run', reps: '1', load: '1/4 mile' },
+      ] },
+  ],
+};
+const q = new URLSearchParams(location.search);
+const LAYOUT = q.get('layout') || 'a';
+const GLITCH = q.get('glitch') === '1';
+const KEY = 'fitbox-sim-workout';
+const load = () => JSON.parse(localStorage.getItem(KEY) || 'null') || structuredClone(SEED);
+let state = load();
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const TYPES = ['Weightlifting', 'For Time', 'AMRAP', 'EMOM'];
+
+function get(path) { return path.split('.').reduce((o, k) => o[k], state); }
+function set(path, value) {
+  const keys = path.split('.');
+  const last = keys.pop();
+  keys.reduce((o, k) => o[k], state)[last] = value;
+}
+const sel = (path, opts) => `<select data-bind="${path}" ${LAYOUT === 'a' ? `id="${path.replaceAll('.', '-')}"` : ''}>${opts.map((o) => `<option${o === get(path) ? ' selected' : ''}>${o}</option>`).join('')}</select>`;
+
+// Layout A: ids, <label for>, movements in a table.
+function layoutA() {
+  const inp = (path, label, attrs = '') => `<div><label for="${path.replaceAll('.', '-')}">${label}</label><input id="${path.replaceAll('.', '-')}" data-bind="${path}" value="${esc(get(path))}" ${attrs}></div>`;
+  return `
+  <div class="card"><h2>Workout</h2>${inp('title', 'Workout title', 'size="50"')}</div>
+  ${state.sections.map((s, i) => `
+  <fieldset><legend>Section ${i + 1}: ${esc(s.name)}</legend>
+    <div class="row">
+      ${inp(`sections.${i}.name`, 'Section name')}
+      <div><label for="sections-${i}-type">Scoring type</label>${sel(`sections.${i}.type`, TYPES)}</div>
+      ${inp(`sections.${i}.rounds`, 'Rounds', 'type="number" style="width:70px"')}
+      ${inp(`sections.${i}.rx`, 'Rx weight', 'type="number" style="width:90px"')}
+      <div><label for="sections-${i}-rxUnit">Rx weight unit</label>${sel(`sections.${i}.rxUnit`, ['lb', 'kg'])}</div>
+    </div>
+    <label for="sections-${i}-desc">Description</label>
+    <textarea id="sections-${i}-desc" data-bind="sections.${i}.desc">${esc(s.desc)}</textarea>
+    <table><thead><tr><th>Movement</th><th>Reps</th><th>Load / distance</th></tr></thead><tbody>
+      ${s.movements.map((m, j) => `<tr>
+        <td><input data-bind="sections.${i}.movements.${j}.name" value="${esc(m.name)}"></td>
+        <td><input data-bind="sections.${i}.movements.${j}.reps" value="${esc(m.reps)}"></td>
+        <td><input data-bind="sections.${i}.movements.${j}.load" value="${esc(m.load)}"></td></tr>`).join('')}
+    </tbody></table>
+  </fieldset>`).join('')}
+  <div class="card"><h3>Coach notes</h3><div class="notes" contenteditable="true" aria-label="Coach notes" data-bind-html="notes">${state.notes}</div></div>
+  ${buttons()}`;
+}
+
+// Layout B: a "redesign". No ids, different nesting and order, cards instead of tables.
+function layoutB() {
+  const inp = (path, label, attrs = '') => `<label>${label}<br><input data-bind="${path}" value="${esc(get(path))}" ${attrs}></label>`;
+  return `
+  ${buttons()}
+  <section class="card"><div role="heading" aria-level="2">Workout</div>${inp('title', 'Workout title', 'size="50"')}
+    <h3>Coach notes</h3><div class="notes" contenteditable="true" aria-label="Coach notes" data-bind-html="notes">${state.notes}</div></section>
+  ${state.sections.map((s, i) => `
+  <section class="card"><h3>${esc(s.name)} block</h3>
+    <div><div><label>Description<br><textarea data-bind="sections.${i}.desc">${esc(s.desc)}</textarea></label></div></div>
+    <div class="row">
+      ${inp(`sections.${i}.name`, 'Section name')}
+      <label>Scoring type<br>${sel(`sections.${i}.type`, TYPES)}</label>
+      ${inp(`sections.${i}.rounds`, 'Rounds', 'type="number" style="width:70px"')}
+      ${inp(`sections.${i}.rx`, 'Rx weight', 'type="number" style="width:90px"')}
+      <label>Rx weight unit<br>${sel(`sections.${i}.rxUnit`, ['lb', 'kg'])}</label>
+    </div>
+    ${s.movements.map((m, j) => `<div class="mv">
+      <input aria-label="Movement" data-bind="sections.${i}.movements.${j}.name" value="${esc(m.name)}">
+      <input aria-label="Reps" data-bind="sections.${i}.movements.${j}.reps" value="${esc(m.reps)}">
+      <input aria-label="Load / distance" data-bind="sections.${i}.movements.${j}.load" value="${esc(m.load)}"></div>`).join('')}
+  </section>`).join('')}`;
+}
+
+function buttons() {
+  return `<div class="card bar"><button class="primary" id="${LAYOUT === 'a' ? 'save' : ''}" data-act="save">Save Workout</button>
+    <button data-act="reset">Reset to imported program</button><button class="danger" data-act="delete">Delete Workout</button><span id="toast"></span></div>`;
+}
+
+function renderPreview() {
+  const s = load();
+  const text = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d.innerText || d.textContent; };
+  document.getElementById('preview').textContent = [
+    s.title, '',
+    ...s.sections.flatMap((sec) => [
+      `${sec.name} (${sec.type}, ${sec.rounds} rounds${sec.rx ? `, Rx ${sec.rx} ${sec.rxUnit}` : ''})`,
+      sec.desc,
+      ...sec.movements.map((m) => `  - ${m.reps} x ${m.name} @ ${m.load}`), '']),
+    'Notes: ' + text(s.notes),
+  ].join('\n');
+}
+
+function render() {
+  document.getElementById('editor').innerHTML = LAYOUT === 'b' ? layoutB() : layoutA();
+  renderPreview();
+}
+
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.dataset?.bind) set(t.dataset.bind, t.value);
+  else if (t.dataset?.bindHtml) set(t.dataset.bindHtml, t.innerHTML);
+});
+document.addEventListener('click', (e) => {
+  const act = e.target.dataset?.act;
+  if (!act) return;
+  if (act === 'save') {
+    const toSave = structuredClone(state);
+    // Simulated site fault: the second section's description silently fails to save.
+    if (GLITCH) toSave.sections[1].desc = load().sections[1].desc;
+    localStorage.setItem(KEY, JSON.stringify(toSave));
+    renderPreview();
+    document.getElementById('toast').textContent = 'Workout saved';
+  } else if (act === 'reset') {
+    localStorage.removeItem(KEY);
+    state = load();
+    render();
+  } else if (act === 'delete') {
+    localStorage.setItem(KEY, JSON.stringify({ title: '(deleted)', notes: '', sections: [] }));
+    state = load();
+    render();
+  }
+});
+render();
+</script>
+</body>
+</html>

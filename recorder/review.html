@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your recording</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f7f9; --card: #ffffff; --fg: #16181d; --muted: #5b6472; --line: #e2e5ea; --soft: #f1f2f5;
+    --red: #d92d20; --accent: #175cd3; --accent-fg: #ffffff; --ok: #067647; --focus: #1570ef;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #121418; --card: #1b1e24; --fg: #eef0f3; --muted: #a3acb9; --line: #2e323b; --soft: #23272e; --red: #f97066; --accent: #2e90fa; --accent-fg: #0b1220; --ok: #47cd89; --focus: #53b1fd; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border-radius: 8px; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  .bar { position: sticky; top: 0; z-index: 5; background: var(--card); border-bottom: 1px solid var(--line); }
+  .bar-in { max-width: 1040px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .bar h1 { margin: 0; font-size: 18px; flex: 1 1 220px; min-width: 0; }
+  .bar .meta { color: var(--muted); font-size: 13px; font-weight: 400; display: block; }
+  .primary { padding: 10px 18px; border: 0; background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+  .primary:hover { filter: brightness(1.08); }
+  .primary:disabled { opacity: .6; cursor: default; }
+  .plain { padding: 7px 12px; border: 1px solid var(--line); background: var(--soft); }
+  .link { border: 0; background: none; padding: 4px 6px; color: var(--muted); text-decoration: underline; }
+  .link.danger:hover { color: var(--red); }
+
+  main { max-width: 1040px; margin: 0 auto; padding: 20px 20px 80px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 10px; font-size: 16px; }
+  label.field { display: block; font-weight: 600; font-size: 13.5px; margin: 10px 0 5px; }
+  label.field:first-of-type { margin-top: 0; }
+  input[type="text"], textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+  textarea { min-height: 64px; resize: vertical; }
+  .hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+
+  #saved { border-color: var(--ok); scroll-margin-top: 84px; } /* clear of the bar at the top */
+  #saved h2 { color: var(--ok); }
+  #saved .file { font-weight: 600; overflow-wrap: anywhere; }
+  #saved .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  #message { min-height: 200px; field-sizing: content; }
+
+  ol#steps { list-style: none; margin: 0; padding: 0; }
+  .step { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .step:first-child { border-top: 0; padding-top: 4px; }
+  .num { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--red); color: #fff; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+  .body { flex: 1; min-width: 0; }
+  .what { font-weight: 600; overflow-wrap: anywhere; }
+  .when { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 10px; max-width: 760px; }
+  figure { margin: 0; }
+  .frame { position: relative; display: block; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--soft); cursor: zoom-in; }
+  .frame img { display: block; width: 100%; }
+  .mark { position: absolute; border: 2px solid #e5231b; box-shadow: 0 0 0 1px #fff; pointer-events: none; }
+  figcaption { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+  .tools { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .tools input[type="text"] { flex: 1 1 260px; padding: 6px 9px; font-size: 14px; }
+  .tools label { font-size: 13.5px; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; }
+  .step.gone .what { text-decoration: line-through; color: var(--muted); }
+  .step.gone .num { background: var(--muted); }
+  .step.gone .shots, .step.gone .tools > :not(.drop) { display: none; }
+
+  dialog { border: 0; border-radius: 10px; padding: 0; max-width: 96vw; max-height: 94vh; background: var(--card); }
+  dialog::backdrop { background: rgba(0, 0, 0, .7); }
+  dialog .frame { cursor: zoom-out; border: 0; border-radius: 0; }
+  dialog img { max-height: 92vh; width: auto; max-width: 96vw; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="bar"><div class="bar-in">
+  <h1>Your recording <span class="meta" id="meta"></span></h1>
+  <span id="status" role="status" class="hint" style="margin:0"></span>
+  <button class="primary" id="save" type="button" disabled>Save and get the prompt</button>
+</div></div>
+
+<main>
+  <p class="card" id="empty" hidden></p>
+
+  <section class="card" id="saved" hidden>
+    <h2>Saved. Now give Hermes this prompt.</h2>
+    <label class="field" for="message">Prompt for Hermes</label>
+    <textarea id="message" readonly></textarea>
+    <div class="row"><button class="primary" id="copy" type="button">Copy the prompt</button><button class="plain" id="show-file" type="button">Show the file</button><span class="hint" id="copied" role="status" style="margin:0"></span></div>
+    <p class="hint">Saved to <span class="file" id="file-name"></span> (<span id="file-size"></span>). If Hermes runs on a different computer, send it the file as well.</p>
+  </section>
+
+  <section class="card" id="about" hidden>
+    <h2>What is this routine?</h2>
+    <label class="field" for="title">Name</label>
+    <input type="text" id="title" maxlength="120" placeholder="For example: Convert the weekly program to metric">
+    <label class="field" for="notes">Anything your agent should know (optional)</label>
+    <textarea id="notes" maxlength="4000" placeholder="For example: I do this every Monday when the new program arrives. The weights are different each week."></textarea>
+  </section>
+
+  <section class="card" id="list" hidden>
+    <h2>What was recorded</h2>
+    <p class="hint" style="margin:0 0 6px">Check that these are the steps you meant. Remove any you did by mistake. The pictures show what was on your screen, so remove a step if its picture shows something you would not want to share.</p>
+    <ol id="steps"></ol>
+  </section>
+
+  <p id="foot" hidden><button class="link danger" id="delete" type="button">Delete this recording from this computer</button></p>
+</main>
+
+<dialog id="zoom"><button class="frame" id="zoom-frame" type="button" aria-label="Close the large picture"><img id="zoom-img" alt=""><span class="mark" id="zoom-mark" hidden></span></button></dialog>
+<script type="module" src="review.js"></script>
+</body>
+</html>

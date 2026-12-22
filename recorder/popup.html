@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Routine Recorder</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #ffffff; --fg: #16181d; --muted: #5b6472; --line: #e2e5ea; --soft: #f4f5f7;
+    --red: #d92d20; --red-dark: #b42318; --focus: #1570ef;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #17191e; --fg: #eef0f3; --muted: #a3acb9; --line: #2e323b; --soft: #21242b; --red: #e5484d; --red-dark: #f97066; --focus: #53b1fd; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 330px; background: var(--bg); color: var(--fg); font: 14px/1.45 system-ui, "Segoe UI", Roboto, sans-serif; }
+  main { padding: 16px; }
+  h1 { margin: 0 0 6px; font-size: 16px; }
+  p { margin: 0 0 12px; }
+  ol { margin: 0 0 14px; padding-left: 20px; color: var(--muted); }
+  ol li { margin-bottom: 3px; }
+  button { font: inherit; cursor: pointer; border-radius: 8px; }
+  button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .big { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; padding: 12px; border: 0; background: var(--red); color: #fff; font-size: 15px; font-weight: 600; }
+  .big:hover { filter: brightness(1.07); }
+  .big:disabled { opacity: .6; cursor: default; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: #fff; flex: none; }
+  .square { width: 11px; height: 11px; border-radius: 2px; background: #fff; flex: none; }
+  .small { color: var(--muted); font-size: 12.5px; margin: 12px 0 0; }
+  .plain { padding: 7px 12px; border: 1px solid var(--line); background: var(--soft); color: var(--fg); }
+  .last { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .last span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 13px; }
+  .live { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; font-weight: 600; font-size: 16px; }
+  .pulse { width: 10px; height: 10px; border-radius: 50%; background: var(--red); align-self: center; animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .3; } }
+  @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
+  .count { color: var(--muted); margin-bottom: 14px; font-variant-numeric: tabular-nums; }
+  label { display: block; margin: 16px 0 6px; font-weight: 600; font-size: 13px; }
+  textarea { width: 100%; min-height: 58px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); font: inherit; resize: vertical; }
+  .row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+  #msg { margin: 12px 0 0; padding: 9px 11px; border-radius: 8px; background: var(--soft); font-size: 13px; }
+  #msg:empty { display: none; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <section id="idle" hidden>
+    <h1>Routine Recorder</h1>
+    <p>Do a task once while this records it. Hermes can then learn to do it for you.</p>
+    <ol>
+      <li>Open the website and sign in.</li>
+      <li>Press Start, then do the task as you normally would.</li>
+      <li>Click this button again and press Stop.</li>
+      <li>Choose where to save it, then copy the prompt for Hermes.</li>
+    </ol>
+    <button class="big" id="start" type="button"><span class="dot"></span>Start recording</button>
+    <p class="small">Passwords are never recorded. Nothing leaves this computer until you send the file yourself.</p>
+    <div class="last" id="last" hidden>
+      <span id="last-text"></span>
+      <button class="plain" id="open-last" type="button">Open</button>
+    </div>
+  </section>
+
+  <section id="live" hidden>
+    <div class="live"><span class="pulse"></span>Recording <span id="elapsed"></span></div>
+    <div class="count" id="count"></div>
+    <button class="big" id="stop" type="button"><span class="square"></span>Stop and save</button>
+    <label for="note">Leave a note for your agent (optional)</label>
+    <textarea id="note" placeholder="For example: here I always pick the newest program"></textarea>
+    <div class="row">
+      <button class="plain" id="add-note" type="button">Add note</button>
+      <span class="small" style="margin:0">Shortcut to stop: Alt+Shift+R</span>
+    </div>
+  </section>
+
+  <p id="msg" role="status"></p>
+</main>
+<script type="module" src="popup.js"></script>
+</body>
+</html>

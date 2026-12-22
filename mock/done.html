@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Results · practice page</title>
+<style>body{margin:0;font:15px/1.45 system-ui,"Segoe UI",sans-serif;background:#f3f4f7;color:#1b1e25}main{max-width:700px;margin:40px auto;background:#fff;border:1px solid #dfe3ea;border-radius:10px;padding:20px 24px}h1{margin:0 0 8px;font-size:22px}</style></head>
+<body><main><h1>Results</h1><p id="what"></p><p><a href="/playground" id="back">Back to members</a></p></main>
+<script>
+const p = new URLSearchParams(location.search);
+document.getElementById('what').textContent = p.get('q') != null ? `You searched for "${p.get('q')}".` : `You came from ${p.get('from') || 'somewhere'}.`;
+const s = JSON.parse(localStorage.getItem('playground') || '{"members":[],"events":[]}');
+s.events.push(`Results page: ${location.search}`);
+localStorage.setItem('playground', JSON.stringify(s));
+</script></body></html>

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Members · practice page</title>
+<style>
+  body { margin: 0; font: 15px/1.45 system-ui, "Segoe UI", sans-serif; background: #f3f4f7; color: #1b1e25; }
+  header { display: flex; align-items: center; gap: 24px; padding: 12px 24px; background: #1f2a44; color: #fff; }
+  header h1 { margin: 0; font-size: 20px; }
+  header a { color: #cfe0ff; margin-right: 14px; }
+  header small { margin-left: auto; opacity: .8; }
+  main { max-width: 980px; margin: 0 auto; padding: 16px 24px 60px; }
+  section { background: #fff; border: 1px solid #dfe3ea; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; }
+  h2 { margin: 0 0 10px; font-size: 17px; }
+  h3 { margin: 0 0 6px; font-size: 14px; }
+  .tabs { display: flex; gap: 6px; margin: 14px 0; }
+  .tabs button { padding: 7px 16px; border: 1px solid #c9cfdb; border-radius: 999px; background: #fff; font: inherit; cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: #1f2a44; color: #fff; border-color: #1f2a44; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; margin-bottom: 12px; }
+  label { display: block; font-weight: 600; font-size: 13.5px; margin-bottom: 3px; }
+  label.inline { display: inline-flex; gap: 6px; align-items: center; font-weight: 400; margin-right: 14px; }
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { width: 100%; padding: 7px 9px; border: 1px solid #c9cfdb; border-radius: 6px; font: inherit; box-sizing: border-box; }
+  fieldset { border: 1px solid #dfe3ea; border-radius: 6px; margin: 0; }
+  .rich { min-height: 44px; padding: 7px 9px; border: 1px solid #c9cfdb; border-radius: 6px; }
+  button.go { padding: 8px 16px; border: 0; border-radius: 6px; background: #175cd3; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  button.edit { padding: 4px 12px; border: 1px solid #c9cfdb; border-radius: 6px; background: #fff; font: inherit; cursor: pointer; }
+  #toast { margin-left: 12px; padding: 5px 12px; border-radius: 6px; background: #d1fadf; color: #05603a; font-weight: 600; visibility: hidden; }
+  #toast.on { visibility: visible; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #e6e9ef; }
+  .cardlike { display: inline-block; margin-top: 12px; padding: 10px 16px; border: 1px solid #c9cfdb; border-radius: 8px; background: #fafbfc; cursor: pointer; }
+  form.search { display: flex; gap: 8px; align-items: end; }
+  form.search div { flex: 1; }
+  .extras { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+  iframe { border: 1px solid #dfe3ea; border-radius: 8px; }
+  #log { color: #5b6472; font-size: 13px; }
+</style>
+</head>
+<body>
+<header><h1>Members</h1><nav><a href="/done?from=reports" id="reports">Reports</a> <a href="/done?from=guide" id="guide" target="_blank">Guide (new tab)</a></nav><small>Practice page for the recorder. Nothing here is real.</small></header>
+<main>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="people">People</button>
+    <button role="tab" aria-selected="false" data-tab="billing">Billing</button>
+  </div>
+
+  <section>
+    <h2>Find a member</h2>
+    <form class="search" action="/done" method="get">
+      <div><label for="q">Search members</label><input id="q" name="q" type="search"></div>
+      <button class="go" type="submit">Search</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>New member</h2>
+    <div class="grid">
+      <div><label for="first">First name</label><input id="first" name="first"></div>
+      <div><label>&nbsp;</label><input name="email" type="email" placeholder="Email address"></div>
+      <div><label for="pin">Staff PIN</label><input id="pin" name="pin" type="password"></div>
+      <div><label for="plan">Plan</label><select id="plan" name="plan"><option value="monthly">Monthly</option><option value="annual">Annual</option><option value="casual">Casual</option></select></div>
+      <div><label class="inline"><input type="checkbox" name="welcome"> Send welcome email</label></div>
+      <fieldset><legend>Units</legend>
+        <label class="inline"><input type="radio" name="units" value="metric"> Metric</label>
+        <label class="inline"><input type="radio" name="units" value="imperial" checked> Imperial</label>
+      </fieldset>
+      <div><label for="notes">Notes</label><textarea id="notes" rows="2"></textarea></div>
+      <div><h3>Welcome message</h3><div class="rich" contenteditable="true" aria-label="Welcome message">Welcome to the gym!</div></div>
+    </div>
+    <button class="go" type="button" id="add">Add member</button><span id="toast" role="status">Member added</span>
+  </section>
+
+  <section>
+    <h2>Current members</h2>
+    <table>
+      <thead><tr><th>Name</th><th>Plan</th><th></th></tr></thead>
+      <tbody id="rows">
+        <tr><td>Alex Chen</td><td>Monthly</td><td><button class="edit" type="button">Edit</button></td></tr>
+        <tr><td>Priya Patel</td><td>Annual</td><td><button class="edit" type="button">Edit</button></td></tr>
+      </tbody>
+    </table>
+    <div class="cardlike" data-class="morning">Morning class · 6:00</div>
+  </section>
+
+  <section>
+    <h2>Extras</h2>
+    <div class="extras"><fancy-toggle></fancy-toggle><iframe src="/frame" title="Help panel" width="330" height="80"></iframe></div>
+  </section>
+  <p id="log"></p>
+</main>
+<script>
+// Everything the page "does" is written to localStorage, so a test can check it afterwards.
+const KEY = 'playground';
+const store = () => JSON.parse(localStorage.getItem(KEY) || '{"members":[],"events":[]}');
+const save = (fn) => { const s = store(); fn(s); localStorage.setItem(KEY, JSON.stringify(s)); };
+const log = (text) => { document.getElementById('log').textContent = text; save((s) => s.events.push(text)); };
+const $ = (sel) => document.querySelector(sel);
+
+function addRow(m) {
+  const tr = document.createElement('tr');
+  tr.innerHTML = '<td></td><td></td><td><button class="edit" type="button">Edit</button></td>';
+  tr.children[0].textContent = m.first || '(no name)';
+  tr.children[1].textContent = m.planLabel;
+  $('#rows').append(tr);
+}
+
+$('#add').addEventListener('click', () => {
+  const plan = $('#plan');
+  const m = {
+    first: $('#first').value,
+    email: $('[name=email]').value,
+    pinEntered: $('#pin').value.length > 0,
+    plan: plan.value,
+    planLabel: plan.selectedOptions[0].textContent,
+    welcome: $('[name=welcome]').checked,
+    units: $('[name=units]:checked').value,
+    notes: $('#notes').value,
+    message: $('.rich').innerText.trim(),
+  };
+  save((s) => s.members.push(m));
+  addRow(m);
+  $('#toast').classList.add('on');
+  setTimeout(() => $('#toast').classList.remove('on'), 2500);
+});
+
+$('#rows').addEventListener('click', (e) => {
+  if (e.target.matches('.edit')) log(`Editing ${e.target.closest('tr').children[0].textContent}`);
+});
+$('#rows').addEventListener('dblclick', (e) => {
+  const cell = e.target.closest('td');
+  if (cell && cell.cellIndex === 0) log(`Renaming ${cell.textContent}`);
+});
+$('.cardlike').addEventListener('click', () => log('Opened the morning class'));
+
+for (const tab of document.querySelectorAll('[role=tab]')) {
+  tab.addEventListener('click', () => {
+    for (const t of document.querySelectorAll('[role=tab]')) t.setAttribute('aria-selected', String(t === tab));
+    history.pushState({}, '', `?tab=${tab.dataset.tab}`);
+    log(`Showing ${tab.textContent}`);
+  });
+}
+
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+    e.preventDefault();
+    log('Saved a draft');
+  }
+});
+
+customElements.define('fancy-toggle', class extends HTMLElement {
+  connectedCallback() {
+    const root = this.attachShadow({ mode: 'open' });
+    root.innerHTML = '<style>button{padding:8px 14px;border:1px solid #c9cfdb;border-radius:6px;background:#fff;font:inherit;cursor:pointer}</style><button type="button">Dark mode: off</button>';
+    const button = root.querySelector('button');
+    button.addEventListener('click', () => {
+      const on = button.textContent.endsWith('off');
+      button.textContent = `Dark mode: ${on ? 'on' : 'off'}`;
+      log(`Dark mode ${on ? 'on' : 'off'}`);
+    });
+  }
+});
+
+for (const m of store().members) addRow(m);
+</script>
+</body>
+</html>
