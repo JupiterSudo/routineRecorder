@@ -29,7 +29,7 @@ const check = (cond, label) => { assert.ok(cond, label); passed++; say(`   PASS 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const mock = await startMock(5599);
-const ext = path.join(root, 'recorder');
+const ext = root; // the main folder; recorder.edge.mjs loads recorder/, so both ways of installing are tested
 const ctx = await chromium.launchPersistentContext(profile, {
   channel: 'chromium',
   headless: true,
@@ -53,10 +53,10 @@ worker.on('console', (m) => { if (['error', 'warning'].includes(m.type())) error
 let panel = null;
 async function openPanel(urlPrefix) {
   const boot = await ctx.newPage();
-  await boot.goto(`chrome-extension://${extId}/popup.html`);
+  await boot.goto(`chrome-extension://${extId}/recorder/popup.html`);
   const tabId = await boot.evaluate(async (prefix) => (await chrome.tabs.query({})).find((t) => (t.url || '').startsWith(prefix)).id, urlPrefix);
   const opened = ctx.waitForEvent('page');
-  await boot.evaluate((id) => chrome.windows.create({ url: `popup.html?tab=${id}`, type: 'popup', width: 380, height: 520, focused: false }), tabId);
+  await boot.evaluate((id) => chrome.windows.create({ url: `/recorder/popup.html?tab=${id}`, type: 'popup', width: 380, height: 520, focused: false }), tabId);
   panel = await opened;
   await panel.waitForLoadState();
   await boot.close();

@@ -27,7 +27,7 @@ async function refresh() {
     $('last').hidden = false;
     $('last-text').textContent = `Last: ${st.last.title || 'untitled'} · ${st.last.steps} steps`;
     $('open-last').onclick = () => {
-      chrome.tabs.create({ url: chrome.runtime.getURL(`review.html?id=${st.last.id}`) });
+      chrome.tabs.create({ url: new URL(`review.html?id=${st.last.id}`, location.href).href });
       window.close();
     };
   }

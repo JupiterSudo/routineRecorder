@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { hermesPrompt } from '../recorder/lib/bundle.js';
 
 test('the prompt leaves out removed steps and private parts of the address', () => {
@@ -10,4 +11,9 @@ test('the prompt leaves out removed steps and private parts of the address', () 
   assert.match(text, /on every run: Weight\.\n/);
   assert.match(text, /^\/home\/me\/Downloads\/routines\/x\.zip$/m);
   assert.doesNotMatch(text, /s3cret|Oops|What I want you to know/);
+});
+
+test('the manifest in the main folder is the recorder one, pointing into recorder/', () => {
+  const read = (file) => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
+  assert.equal(read('../manifest.json'), read('../recorder/manifest.json').replace(/"(background\.js|popup\.html|icons\/)/g, '"recorder/$1'));
 });

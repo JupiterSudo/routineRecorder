@@ -7,6 +7,7 @@
 import { KEYS, get, set, remove, removeRecording } from './lib/store.js';
 
 const SCRIPT_ID = 'routine-recorder';
+const HERE = new URL('.', self.location).pathname.slice(1); // 'recorder/' when the folder above was loaded, else ''
 const WINDOW = 1100; // Chrome allows two screenshots in any one second; a little is added for safety
 const SETTLE = 900; // how long after a step the "after" picture is taken
 const KEEP = 5; // finished recordings kept on this computer
@@ -82,7 +83,7 @@ async function register() {
   await unregister();
   await chrome.scripting.registerContentScripts([{
     id: SCRIPT_ID,
-    js: ['content.js'],
+    js: [`${HERE}content.js`],
     matches: ['<all_urls>'],
     allFrames: true,
     matchOriginAsFallback: true,
@@ -521,7 +522,7 @@ async function start(tabId) {
   tabUrl.set(tab.id, tab.url || '');
   await register();
   // Pages already open get the page script now. If one of a page's frames refuses it, the page itself is tried alone.
-  const inject = (target) => chrome.scripting.executeScript({ target, files: ['content.js'] });
+  const inject = (target) => chrome.scripting.executeScript({ target, files: [`${HERE}content.js`] });
   let limited = false;
   try {
     await inject({ tabId: tab.id, allFrames: true }).catch(() => inject({ tabId: tab.id }));
@@ -577,7 +578,7 @@ async function stop({ flush = true, open = true, inChain = false } = {}) {
   };
   if (inChain) await finish();
   else await serial(finish);
-  if (open) await chrome.tabs.create({ url: chrome.runtime.getURL(`review.html?id=${id}&save=1`) }); // save=1: open the Save As window
+  if (open) await chrome.tabs.create({ url: chrome.runtime.getURL(`${HERE}review.html?id=${id}&save=1`) }); // save=1: open the Save As window
   return { ok: true, id };
 }
 

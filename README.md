@@ -17,8 +17,15 @@ The recorder needs nothing but Chrome. The tests need Node 20 or later.
 1. Open `chrome://extensions` in Chrome (Edge and other Chromium browsers
    should work the same way, but are untested).
 2. Turn on **Developer mode** (top right).
-3. Press **Load unpacked** and pick the `recorder` folder.
+3. Press **Load unpacked** and pick the folder you downloaded or cloned (the
+   one with `manifest.json` in it). Its `recorder` folder works too.
 4. Click the puzzle-piece icon in the toolbar and pin **Routine Recorder**.
+
+**"Manifest file is missing or unreadable"** means the folder picked has no
+`manifest.json` directly inside it. Windows' Extract All often makes a folder
+inside a folder of the same name: pick the inner one. Unzip the download first;
+Chrome cannot load the `.zip` itself. Keep the folder afterwards, because Chrome
+runs the recorder from it.
 
 ## Use
 
