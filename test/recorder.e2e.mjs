@@ -257,12 +257,14 @@ const a = await stopAndSave({
 await sleep(1500); // the page scrolls up to the prompt
 await a.review.screenshot({ path: path.join(out, 'review-saved.png') });
 const [barEnds, headingAt, copyEnds] = await a.review.evaluate(() => [document.querySelector('.bar').getBoundingClientRect().bottom, document.querySelector('#saved h2').getBoundingClientRect().top, document.getElementById('copy').getBoundingClientRect().bottom]);
-check(headingAt >= barEnds && copyEnds <= 900, 'after saving, the whole prompt and its Copy button are on screen');
+check(headingAt >= barEnds && copyEnds <= 900, 'after saving, the prompt box and its Copy button are on screen');
+check(await a.review.evaluate(() => { const box = document.getElementById('message'); box.scrollTop = 1e6; const scrolls = box.scrollTop > 0; box.scrollTop = 0; return scrolls; }), 'the prompt is longer than its box, and the box scrolls');
 check(path.dirname(a.savedTo) === path.join(out, 'chosen'), 'the file is in the folder chosen in the Save As window');
 fs.writeFileSync(path.join(out, 'prompt.md'), a.prompt);
 check(a.prompt.includes('called "Add a new member"') && a.prompt.includes('> The name and email are different each time.'), 'the prompt says what the recording is, with the name and notes');
 check(a.prompt.split('\n').includes(a.savedTo), 'the prompt gives the full path of the saved file on a line of its own');
 check(a.prompt.includes('A Hermes skill named "add-a-new-member"') && a.prompt.includes('take them from me on every run: First name.'), 'the prompt says what to build, and which value to ask for each time');
+check(['Build nothing yet', '[Hermes decides]', '## 2. Let me change it by talking', 'DECISION NEEDED', 'You, Hermes, make every decision', 'Do not use a question box that times out', 'at the size I used, 1'].every((part) => a.prompt.includes(part)), 'the prompt asks for an outline first, lets the person change it by talking, and gives mid-run decisions to Hermes');
 await a.review.click('#copy');
 await a.review.waitForFunction(() => document.getElementById('copied').textContent === 'Copied.');
 const pasted = await a.review.evaluateHandle(() => document.body.appendChild(document.createElement('textarea')));

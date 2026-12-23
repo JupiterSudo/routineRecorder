@@ -44,6 +44,15 @@ runs the recorder from it.
    is, the full path of the saved `.zip`, and what to build: a Hermes skill
    that does the routine. If Hermes runs on another computer, send it the
    `.zip` too.
+7. Hermes answers with an outline before it builds anything. Each part is
+   marked **[Script]**, **[Hermes decides]** or **[Ask me]**. Answer its
+   questions and tell it what to change in your own words, then or at any time
+   after it is built.
+
+When the finished routine reaches a **[Hermes decides]** part, the script reads
+that section of the page, stops with the page open and hands it to Hermes.
+Hermes decides, or asks you if the rule you agreed does not settle it, and the
+script carries on from there.
 
 Closing the recorded tab also ends the recording and opens the review page and
 the Save As window. Pressing Cancel there keeps the recording; save it later

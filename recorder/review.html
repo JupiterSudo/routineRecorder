@@ -43,7 +43,7 @@
   #saved h2 { color: var(--ok); }
   #saved .file { font-weight: 600; overflow-wrap: anywhere; }
   #saved .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
-  #message { min-height: 200px; field-sizing: content; }
+  #message { min-height: 200px; max-height: 56vh; field-sizing: content; }
 
   ol#steps { list-style: none; margin: 0; padding: 0; }
   .step { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
@@ -84,6 +84,7 @@
 
   <section class="card" id="saved" hidden>
     <h2>Saved. Now give Hermes this prompt.</h2>
+    <p class="hint" style="margin:0 0 10px">Hermes explains its plan before it builds anything, and marks the parts where it has to make a decision. Tell it what to change in your own words, then or later.</p>
     <label class="field" for="message">Prompt for Hermes</label>
     <textarea id="message" readonly></textarea>
     <div class="row"><button class="primary" id="copy" type="button">Copy the prompt</button><button class="plain" id="show-file" type="button">Show the file</button><span class="hint" id="copied" role="status" style="margin:0"></span></div>
