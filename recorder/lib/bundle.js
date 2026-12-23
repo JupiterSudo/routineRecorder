@@ -554,7 +554,11 @@ Build nothing yet. Reply with an outline of the script you would write, in plain
 - Say what the finished result should look like and how you will check it.
 - Say which computer and browser the run will use, and whether I can see its window. If I cannot, tell me how I will sign in and how you will show me what is happening.
 
-Then ask me your questions: anything you are unsure of, and the ones at the end of steps.md that my notes do not already answer. Ask the most important first, a few at a time. Ask in a normal message and end your turn there, so I can take as long as I need. Do not use a question box that times out, and never choose an answer for me because I was slow. Wait until I say the plan is right.
+Then ask me your questions: anything you are unsure of, and the ones at the end of steps.md that my notes do not already answer. Ask like this, now and whenever you need an answer from me later:
+- Send the plan as a message first, then use your question box (the clarify tool), so I can pick an answer instead of typing one.
+- One question per box, the most important first. Keep it short, with two to four short choices and the one you recommend first. Leave the choices out when only I can know the answer, such as a name.
+- If the box closes, is cancelled or times out, I have not answered. Ask that question again in a normal message, end your turn there and wait. Never choose an answer for me because I was slow.
+- When nothing is left to ask, use one last box to ask whether to build it or change something. Build only after I say so.
 
 ## 2. Let me change it by talking
 I can change anything at any time, before or after it is built, by saying it in my own words, such as "skip the last part" or "always pick the newest one". That includes these instructions: what I say later replaces what is written here.
@@ -571,7 +575,7 @@ ${rec.viewport ? `- Open the browser window at the size I used, ${rec.viewport.w
 You, Hermes, make every decision in the middle of a run. The script must not guess, and must not call an AI model itself. Build the handover like this:
 1. Run the script in the background, with its own browser and its own saved browser profile. Do not use your built-in browser tool for the run: it can close the page while you think or wait for me. Stay with the script: keep waiting on it until it asks you something or ends. If something has to be installed for this, ask me first.
 2. At a [Hermes decides] or [Ask me] part, the script reads that section of the page, writes what it read and the question to a file, prints DECISION NEEDED with the path of that file, and waits with the page open.
-3. You read the file, decide by the rule we agreed, and write your answer to a second file that the script is waiting for. If the rule does not settle it, ask me first, in a normal message as above, then answer.
+3. You read the file, decide by the rule we agreed, and write your answer to a second file that the script is waiting for. If the rule does not settle it, ask me first, in the same way as above, then answer.
 4. The script checks that the answer is one it can use, carries on from the same place, and asks again if it is not.
 5. If no answer comes within 30 minutes, the script stops without saving or sending anything more, and says where it stopped. It keeps a note of the parts it has finished, so starting it again never does the same thing twice.
 

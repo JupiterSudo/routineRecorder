@@ -45,9 +45,11 @@ runs the recorder from it.
    that does the routine. If Hermes runs on another computer, send it the
    `.zip` too.
 7. Hermes answers with an outline before it builds anything. Each part is
-   marked **[Script]**, **[Hermes decides]** or **[Ask me]**. Answer its
-   questions and tell it what to change in your own words, then or at any time
-   after it is built.
+   marked **[Script]**, **[Hermes decides]** or **[Ask me]**. It
+   then asks its questions one at a time in a box you can pick answers from.
+   Tell it what to change in your own words, then or at any time after it is
+   built. The box closes after 90 seconds unless Hermes is set to wait longer:
+   `hermes config set agent.clarify_timeout 1800` makes it 30 minutes.
 
 When the finished routine reaches a **[Hermes decides]** part, the script reads
 that section of the page, stops with the page open and hands it to Hermes.

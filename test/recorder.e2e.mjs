@@ -264,7 +264,7 @@ fs.writeFileSync(path.join(out, 'prompt.md'), a.prompt);
 check(a.prompt.includes('called "Add a new member"') && a.prompt.includes('> The name and email are different each time.'), 'the prompt says what the recording is, with the name and notes');
 check(a.prompt.split('\n').includes(a.savedTo), 'the prompt gives the full path of the saved file on a line of its own');
 check(a.prompt.includes('A Hermes skill named "add-a-new-member"') && a.prompt.includes('take them from me on every run: First name.'), 'the prompt says what to build, and which value to ask for each time');
-check(['Build nothing yet', '[Hermes decides]', '## 2. Let me change it by talking', 'DECISION NEEDED', 'You, Hermes, make every decision', 'Do not use a question box that times out', 'at the size I used, 1'].every((part) => a.prompt.includes(part)), 'the prompt asks for an outline first, lets the person change it by talking, and gives mid-run decisions to Hermes');
+check(['Build nothing yet', '[Hermes decides]', '## 2. Let me change it by talking', 'DECISION NEEDED', 'You, Hermes, make every decision', 'use your question box (the clarify tool)', 'times out, I have not answered', 'at the size I used, 1'].every((part) => a.prompt.includes(part)), 'the prompt asks for an outline first, lets the person change it by talking, and gives mid-run decisions to Hermes');
 await a.review.click('#copy');
 await a.review.waitForFunction(() => document.getElementById('copied').textContent === 'Copied.');
 const pasted = await a.review.evaluateHandle(() => document.body.appendChild(document.createElement('textarea')));

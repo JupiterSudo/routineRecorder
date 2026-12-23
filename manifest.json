@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Routine Recorder",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Record what you do on a web page (clicks, typing and page changes, with screenshots and timing) and save it as one file your agent can turn into an automation.",
   "permissions": ["scripting", "tabs", "storage", "unlimitedStorage", "webNavigation", "downloads"],
   "host_permissions": ["<all_urls>"],
